@@ -1,5 +1,5 @@
 name = "drrr-disaster-challenge"
-compatibility_date = "2026-08-01"
+compatibility_date = "2026-08-25"
 
 [assets]
 directory = "./dist"

@@ -1,141 +1,73 @@
 # DRRR: Disaster Challenge
 
-**Think Fast. Prepare Smart. Survive.** A complete browser-based Disaster Risk Reduction and Resilience learning game for individual or team classroom play.
+A polished, browser-based Disaster Risk Reduction and Resilience game for classroom, individual, or team play.
 
-## Overview
+## Complete game
 
-Three sequential simulations turn DRRR principles into applied decisions. Progress, unlocked levels, best scores, and level scores persist in browser storage. The core game is fully static and continues working if the optional Worker leaderboard is unavailable.
+- **Level 1 — Disaster Commander:** 12 linked command incidents, meaningful consequences, four resources, 5-minute timer, and a balanced perfect path. Best decisions consume 58 of 100 resources, leaving 42; the win requirement is 30.
+- **Level 2 — Build a Resilient City:** clickable zones, place-specific interventions, ₱100M budget, varied project portfolio, animated disaster test, and a 75-point resilience threshold.
+- **Level 3 — Disaster Escape Room:** seven sequential applied challenges, earned evidence clues, final seven-character lock, and a 10-minute timer.
+- Persistent progression, scores, unlocked levels, and a device-local leaderboard.
+- Accessible focus states, keyboard-ready controls, responsive layouts, timestamp-based timers, hints, scoring, result screens, and graceful storage failure handling.
 
-## Features
-
-- Three distinct, timed game systems: command, build, and escape
-- Timestamp-based countdowns that do not gain time during UI lag
-- Sequential level unlocking and local recovery after refresh
-- Contextual consequences, limited progressive-cost hints, randomized scenarios
-- Interactive city zone placement and disaster impact model
-- Eight-step escape sequence with evidence-clue final lock
-- Responsive dark emergency-command UI, keyboard focus, ARIA labels
-- Optional Cloudflare Worker + KV leaderboard with local fallback
-
-## Game Levels
-
-1. **Disaster Commander (5 minutes)** — respond to 12 evolving emergency incidents while preserving safety and resources.
-2. **Build a Resilient City (7 minutes)** — place interventions on applicable map zones, manage a ₱100M budget, then run a disaster test. Requires 75 resilience.
-3. **Disaster Escape Room (10 minutes)** — solve eight sequential application challenges and assemble the final access code from earned clues.
-
-## Game Mechanics and Scoring
-
-Scoring combines decision quality, safety, resources, infrastructure, public trust, budget efficiency, resilience, remaining time, completion, and deductions for hints. Hint costs progress from 10 to 20 to 30 displayed points; each game also applies a level-specific score deduction. Incorrect choices explain their operational consequence.
-
-## Educational Objectives
-
-Content applies preparedness, mitigation, response, recovery, hazard identification, exposure, vulnerability, capacity, early warning, evacuation, emergency communication, infrastructure protection, first aid, earthquake safety, flood safety, typhoon planning, fire safety, and build-back-better principles.
-
-## Technology Stack
-
-React, TypeScript, Vite, modern CSS, Cloudflare Pages, Cloudflare Workers, Workers KV, and Wrangler.
-
-## Project Structure
-
-```text
-drrr-disaster-challenge/
-├── src/
-│   ├── components/Timer.tsx
-│   ├── data/{commander,city,escape}.ts
-│   ├── App.tsx
-│   ├── main.tsx
-│   ├── styles.css
-│   └── types.ts
-├── worker/index.ts
-├── public/
-├── index.html
-├── package.json
-├── vite.config.ts
-├── wrangler.toml
-└── README.md
-```
-
-## Local Development
+## Local development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal. The static app works without the Worker.
-
-## Production Build
+## Production build
 
 ```bash
 npm run build
 npm run preview
 ```
 
-Vite writes the production application to `dist/`.
+## Direct Cloudflare Workers deployment
 
-## Cloudflare Pages Deployment
+No source edits, KV namespaces, environment variables, secrets, or database setup are needed.
 
-### Git integration
+### GitHub-connected Workers build
 
-1. Push this repository to GitHub.
-2. In Cloudflare Dashboard, choose **Workers & Pages → Create → Pages → Connect to Git**.
-3. Select the repository.
-4. Build command: `npm run build`.
-5. Build output directory: `dist`.
-6. Deploy.
+1. Upload the repository contents to the root of a GitHub repository.
+2. In Cloudflare, create a Workers project and connect the GitHub repository.
+3. Use these exact settings:
 
-### Direct upload with Wrangler
+```text
+Production branch: main
+Build command: npm run build
+Deploy command: npx wrangler deploy
+Root directory: /
+```
+
+4. Save and deploy.
+
+The committed `wrangler.toml` already deploys `./dist` with Workers Static Assets and enables SPA navigation fallback.
+
+### Command-line deployment
 
 ```bash
 npm install
-npm run pages:deploy
+npm run deploy
 ```
 
-## Worker API and KV
+## Structured content
 
-Create two KV namespaces and copy their IDs into `wrangler.toml`:
+- `src/data/commander.ts`: Commander incidents, choices, metric effects, explanations, and hints.
+- `src/data/city.ts`: city zones, intervention placement rules, costs, and resilience values.
+- `src/data/escape.ts`: sequential escape challenges, answer sets, clues, hints, and explanations.
 
-```bash
-npx wrangler kv namespace create SCORES
-npx wrangler kv namespace create SCORES --preview
-```
+Teachers can add records to these files without changing the game UI.
 
-Set `ALLOWED_ORIGIN` to the final Pages origin for stricter CORS, then deploy:
+## Scoring
 
-```bash
-npm run worker:deploy
-```
+Commander uses decision quality, remaining time, safety, resources, infrastructure, trust, and hint deductions. City uses resilience, budget efficiency, project diversity, and hint deductions. Escape uses completion, remaining time, and hint deductions.
 
-The API implements:
+## Classroom use
 
-- `GET /api/scores` — top ten scores
-- `POST /api/scores` — sanitized name, bounded score/level, duplicate replacement by token
-
-To use the Worker from a separate hostname, replace `/api/scores` in `src/App.tsx` with the deployed Worker URL, or configure a Cloudflare route so `/api/*` reaches the Worker.
-
-## Environment Variables
-
-No environment variable is required for the static game. Worker binding `SCORES` is required for cloud leaderboard persistence. `ALLOWED_ORIGIN` is optional but recommended in production.
-
-## Adding New Questions
-
-Level content is stored in `src/data/`. Add records matching the exported interfaces; avoid embedding question logic in UI components. For Commander incidents, include four plausible choices, effects, feedback, a phase, and a non-revealing hint. For Escape Room content, keep sequential clue logic solvable and update the final format prompt when clue formats change.
-
-## Customizing Disasters
-
-- Commander disaster rotation: `src/data/commander.ts`
-- Map zones, investments, and disaster tests: `src/data/city.ts`
-- Escape challenge variants: `src/data/escape.ts`
-- Level durations: `Date.now() + ...` values in `src/App.tsx`
-
-## Classroom Usage
-
-Use presentation mode on a projector, enter a team name, and ask students to justify each command before voting. Debrief the consequence panel and after-action report. For shorter classes, change level durations or split levels across sessions; browser storage preserves progression.
-
-## Reliability and Error Handling
-
-Malformed saves fall back to a safe state. Storage writes are guarded. Worker/network failure automatically switches the leaderboard to local storage. Expired timers disable continuation through the result screen, and the app remains usable without any backend.
+Enter a team name, project the game, let participants discuss each action, and use consequence panels as short debriefs. Progress is stored on the current browser device.
 
 ## License
 
-MIT. Educational content should be reviewed and localized against the procedures of the applicable school and local disaster-management agencies before operational use.
+MIT. Localize emergency procedures against the applicable school and local disaster-management authority before operational use.
