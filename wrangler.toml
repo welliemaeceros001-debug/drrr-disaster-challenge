@@ -1,0 +1,12 @@
+name = "drrr-disaster-challenge-api"
+main = "worker/index.ts"
+compatibility_date = "2026-08-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "SCORES"
+id = "REPLACE_WITH_PRODUCTION_KV_ID"
+preview_id = "REPLACE_WITH_PREVIEW_KV_ID"
+
+[vars]
+ALLOWED_ORIGIN = "*"
